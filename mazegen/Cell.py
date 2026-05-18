@@ -1,7 +1,7 @@
 class Cell:
-    def __init__(self, y: int, x: int) -> None:
-        self.y = y
-        self.x = x
+    def __init__(self, x: int, y: int) -> None:
+        self.x: int = x
+        self.y: int = y
         self.north: bool = True
         self.south: bool = True
         self.east: bool = True
@@ -19,6 +19,8 @@ class Cell:
             self.east = False
         elif direction == 'W':
             self.west = False
+        else:
+            raise ValueError("Invalid direction")
 
 
     def has_wall(self, direction: str) -> bool:
@@ -30,8 +32,8 @@ class Cell:
             return self.east
         elif direction == 'W':
             return self.west
-        return False
+        raise ValueError("Invalid direction")
 
 
     def __repr__(self) -> str:
-        return f"Cell(y={self.y}, x={self.x} walls= {'N' if self.north else ''}{'S' if self.south else ''}{'E' if self.east else ''}{'W' if self.west else ''} visited={self.visited} is_42={self.is_42})"
+        return f"Cell(x={self.x}, y={self.y} walls= {'N' if self.north else ''}{'S' if self.south else ''}{'E' if self.east else ''}{'W' if self.west else ''} visited={self.visited} is_42={self.is_42})"
