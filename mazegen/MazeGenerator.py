@@ -13,6 +13,37 @@ class MazeGenerator:
         perfect: bool = True,
         seed: Optional[int] = None
         ) -> None:
+        """
+        Initialize the maze generator and validate its parameters.
+
+        Parameters
+        ----------
+        width : int
+            Number of cells along the horizontal axis. Must be positive.
+        height : int
+            Number of cells along the vertical axis. Must be positive.
+        entry : tuple of int
+            Coordinates ``(x, y)`` of the entry point. Must lie within the
+            grid bounds.
+        exit_pos : tuple of int
+            Coordinates ``(x, y)`` of the exit point. Must lie within the
+            grid bounds and differ from ``entry``.
+        algorithm : str, optional
+            Algorithm used for generation. Currently only ``'DFS'`` is
+            supported. Default is ``'DFS'``.
+        perfect : bool, optional
+            Whether the resulting maze should be perfect. Default is True.
+        seed : int or None, optional
+            Seed for the internal random number generator. ``None`` yields
+            a non-reproducible maze. Default is None.
+
+        Raises
+        ------
+        ValueError
+            If ``width`` or ``height`` is not positive, if ``entry`` or
+            ``exit_pos`` falls outside the grid bounds, if ``entry`` equals
+            ``exit_pos``, or if ``algorithm`` is not supported.
+        """
 
         self._validate_parameters(width, height, entry, exit_pos, algorithm)
 
@@ -36,6 +67,27 @@ class MazeGenerator:
         exit_pos: tuple[int, int],
         algorithm: str
         ) -> None:
+        """
+        Validate the constructor parameters.
+
+        Parameters
+        ----------
+        width : int
+            Number of cells along the horizontal axis.
+        height : int
+            Number of cells along the vertical axis.
+        entry : tuple of int
+            Coordinates ``(x, y)`` of the entry point.
+        exit_pos : tuple of int
+            Coordinates ``(x, y)`` of the exit point.
+        algorithm : str
+            Algorithm identifier.
+
+        Raises
+        ------
+        ValueError
+            If any parameter fails its validation rule.
+        """
         if width <= 0 or height <= 0:
             raise ValueError(f"Width({width}) and height({height}) must be positive integers")
         if not (0 <= entry[0] < width and 0 <= entry[1] < height):
@@ -49,7 +101,6 @@ class MazeGenerator:
 
 
 
-    # Gera grid de células fechadas e não visitadas | Aplica o 42 central
     def generate(self) -> list[list[Cell]]:
         self._rng = random.Random(self.seed)
         self._generate_grid()
