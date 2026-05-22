@@ -120,7 +120,13 @@ class MazeGenerator:
 
     # Gera grid de células fechadas e não visitadas
     def _generate_grid(self) -> None:
-        pass
+        grid: list[list[Cell]] = []
+        for y in range(self.height):
+            row: list[Cell] = []
+            for x in range(self.width):
+                row.append(Cell(x, y))
+            grid.append(row)
+            self._grid = grid
 
 
     # Aplica o 42 central
