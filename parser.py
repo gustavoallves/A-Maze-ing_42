@@ -7,7 +7,7 @@ def read_data(file_path: str) -> dict[str, typing.Any]:
                              "OUTPUT_FILE", "PERFECT"]
     with open(file_path, "r") as file:
         for i, line in enumerate(file, 1):
-            if line.startswith("#"):
+            if line.startswith("#") or line == "\n":
                 continue
             if "=" not in line:
                 raise ValueError("All keys must follow the "
@@ -27,12 +27,12 @@ def data_processor(data_dict: dict[str, str]) -> dict[str, typing.Any]:
         if item[0] == "WIDTH" or item[0] == "HEIGHT":
             processed_data.update({item[0]: int(item[1])})
         elif item[0] == "ENTRY" or item[0] == "EXIT":
-            cords = item[1].split(",", 1)
-            for cord in cords:
-                if "," in cord:
+            coords = item[1].split(",", 1)
+            for coord in coords:
+                if "," in coord:
                     raise ValueError(f"'{item[0]}' coordinates must "
                                      "follow the pattern '(x,y)'")
-            processed_data.update({item[0]: (int(cords[0]), int(cords[1]))})
+            processed_data.update({item[0]: (int(coords[0]), int(coords[1]))})
         elif item[0] == "OUTPUT_FILE":
             if not item[1].endswith(".txt"):
                 raise ValueError("'OUTPUT_FILE' value should be a .txt file")
