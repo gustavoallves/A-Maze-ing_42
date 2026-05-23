@@ -3,6 +3,13 @@ from .Cell import Cell
 import random
 
 class MazeGenerator:
+    _DIRECTIONS: dict[str, tuple[int, int]] = {
+        'N': (0, -1),
+        'S': (0, 1),
+        'E': (1, 0),
+        'W': (-1, 0),
+    }
+
     def __init__(
         self,
         width: int,
@@ -102,7 +109,7 @@ class MazeGenerator:
 
 
     def generate(self) -> list[list[Cell]]:
-        self._rng = random.Random(self.seed)
+        self._rng = random.Random(self._seed)
         self._generate_grid()
         self._apply_42()
         self._run_dfs()
@@ -133,6 +140,20 @@ class MazeGenerator:
     def _apply_42(self) -> None:
         # Validar se tem espaço pro 42, se não, printar erro
         pass
+
+
+    def _get_neighbors(self, cell: Cell) -> list[tuple[str, Cell]]:
+        neighbors: list[tuple[str, Cell]] = []
+        assert self._grid is not None
+        for direction, (dx, dy) in self._DIRECTIONS.items():
+            nx = cell.x + dx
+            ny = cell.y + dy
+            if not self._in_bounds(nx, ny):
+                continue
+            neighbor = self._grid[ny][nx]
+            if not neighbor.visited:
+                neighbors.append((direction, neighbor))
+        return neighbors
 
     # O algoritmo que abre o caminho no labirinto
     def _run_dfs(self) -> None:
