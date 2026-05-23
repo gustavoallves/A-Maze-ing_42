@@ -133,7 +133,7 @@ class MazeGenerator:
             for x in range(self.width):
                 row.append(Cell(x, y))
             grid.append(row)
-            self._grid = grid
+        self._grid = grid
 
 
     # Aplica o 42 central
