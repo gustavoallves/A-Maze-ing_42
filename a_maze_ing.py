@@ -1,5 +1,6 @@
 import sys
 from parser import read_data
+from menu import run_menu
 
 
 def validate_config(config: dict) -> None:
@@ -45,12 +46,6 @@ def main() -> None:
     except Exception as e:
         print(f"Unexpected error: {e}", file=sys.stderr)
         sys.exit(1)
-
-
-def run_menu(config: dict) -> None:
-    print("Config loaded")
-    for key, value in config.items():
-        print(f"{key}: {value}")
 
 
 if __name__ == "__main__":
