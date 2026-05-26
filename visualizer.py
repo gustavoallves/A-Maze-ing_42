@@ -38,13 +38,12 @@ def get_cell_char(cell: Cell,
                   path: list[Cell],
                   entry: tuple[int, int],
                   exit_: tuple[int, int]) -> tuple[str, str]:
-    line1: str = ""
+    line1: str = chars["wall"]
     line2: str = ""
     if cell.is_42:
-        line1 += chars["wall_42"] + chars["wall_42"] + chars["wall_42"]
-        line2 += chars["wall_42"] + chars["wall_42"] + chars["wall_42"]
+        line1 += chars["wall"] + chars["wall"]
+        line2 += chars["wall"] + chars["wall_42"] + chars["wall_42"]
         return (line1, line2)
-    line1 += chars["wall"]
     if cell.north:
         line1 += chars["wall"] + chars["wall"]
     else:
