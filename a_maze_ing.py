@@ -41,7 +41,7 @@ def main() -> None:
     try:
         run_menu(config)
     except KeyboardInterrupt:
-        print("\nProgram interrupted")
+        print("\nClosing program, Have a Amazeing day")
         sys.exit(0)
     except Exception as e:
         print(f"Unexpected error: {e}", file=sys.stderr)
