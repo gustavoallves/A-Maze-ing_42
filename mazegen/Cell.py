@@ -49,6 +49,34 @@ class Cell:
         self.visited: bool = False
         self.is_42: bool = False
 
+    # fecha a parede da celula na direção dada. Uso pra 
+    def close_wall(self, direction: str) -> None:
+        """
+        Close the wall on the given direction.
+
+        Parameters
+        ----------
+        direction : str
+            Cardinal direction of the wall to close. Must be one of
+            ``'N'``, ``'S'``, ``'E'``, ``'W'``.
+
+        Raises
+        ------
+        ValueError
+            If ``direction`` is not one of the supported values.
+        """
+        if direction == 'N':
+            self.north = True
+        elif direction == 'S':
+            self.south = True
+        elif direction == 'E':
+            self.east = True
+        elif direction == 'W':
+            self.west = True
+        else:
+            raise ValueError("Invalid direction")
+
+
 
     def open_wall(self, direction: str) -> None:
         """

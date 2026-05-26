@@ -242,9 +242,113 @@ class MazeGenerator:
                 stack.pop()
 
 
-    # Gera o labirinto usando o algoritmo escolhido
+    # com o labirinto gerado, quebr paredes aleatorias para formar o labirinto imperfeito
     def _break_walls_imperfect(self) -> None:
-        pass
+        """
+        Open random extra walls to create cycles (imperfect maze).
+
+        Collects all breakable interior walls — those shared between two
+        non-is_42 cells — shuffles them, then attempts to open each with a
+        40% probability. A break is reverted if it would create a fully
+        open 3x3 area, which is forbidden by the subject.
+        """
+        assert self._grid is not None
+
+        # coleta pares (célula, vizinho, direção) de paredes fechadas
+        # só olha E e S pra não duplicar: cada parede aparece uma vez
+        walls: list[tuple[Cell, Cell, str]] = []
+        for y in range(self.height):
+            for x in range(self.width):
+                cell = self._grid[y][x]
+                if cell.is_42:
+                    continue
+                for direction in ('E', 'S'):
+                    dx, dy = self._DIRECTIONS[direction]
+                    nx, ny = x + dx, y + dy
+                    if not self._in_bounds(nx, ny):
+                        continue
+                    neighbor = self._grid[ny][nx]
+                    if neighbor.is_42:
+                        continue
+                    # só inclui paredes que ainda estão fechadas
+                    if cell.has_wall(direction):
+                        walls.append((cell, neighbor, direction))
+
+        # embaralha para garantir aleatoriedade controlada pelo seed
+        self._rng.shuffle(walls)
+
+        for cell, neighbor, direction in walls:
+            # 60% de chance de pular essa parede
+            if self._rng.random() >= 0.4:
+                continue
+
+            # quebra tentativa: abre os dois lados da parede compartilhada
+            cell.open_wall(direction)
+            neighbor.open_wall(self._OPPOSITE[direction])
+
+            # verifica se gerou área 3x3 proibida em qualquer das duas células
+            if self._has_open_3x3_near(cell) or self._has_open_3x3_near(neighbor):
+                # desfaz a quebra se violou a regra
+                cell.close_wall(direction)
+                neighbor.close_wall(self._OPPOSITE[direction])
+
+
+    def _has_open_3x3_near(self, cell: Cell) -> bool:
+        """
+        Return True if any 3x3 window containing *cell* is fully open.
+
+        Parameters
+        ----------
+        cell : Cell
+            Pivot cell. All 3x3 windows that include this cell are checked.
+
+        Returns
+        -------
+        bool
+            True if at least one fully-open 3x3 window is found.
+        """
+        # checa todas as janelas 3x3 cujo canto superior esquerdo pode conter cell
+        for tlx in range(cell.x - 2, cell.x + 1):
+            for tly in range(cell.y - 2, cell.y + 1):
+                if self._is_fully_open_3x3(tlx, tly):
+                    return True
+        return False
+
+
+    def _is_fully_open_3x3(self, tlx: int, tly: int) -> bool:
+        """
+        Return True if the 3x3 block with top-left corner (tlx, tly) has no
+        internal walls.
+
+        A block is fully open when all 12 walls between adjacent cells inside
+        it are open: 6 east-west connections and 6 north-south connections.
+
+        Parameters
+        ----------
+        tlx : int
+            X coordinate of the top-left cell of the block.
+        tly : int
+            Y coordinate of the top-left cell of the block.
+
+        Returns
+        -------
+        bool
+            True only if every internal wall in the 3x3 block is open.
+        """
+        assert self._grid is not None # já checo em break_walls, talvez posso tirar isso
+        for y in range(tly, tly + 3):
+            for x in range(tlx, tlx + 3):
+                # se qualquer célula estiver fora do grid, o bloco não existe
+                if not self._in_bounds(x, y):
+                    return False
+                cell = self._grid[y][x]
+                # checa parede east (exceto última coluna do bloco)
+                if x < tlx + 2 and cell.has_wall('E'):
+                    return False
+                # checa parede south (exceto última linha do bloco)
+                if y < tly + 2 and cell.has_wall('S'):
+                    return False
+        return True
 
 
     def _in_bounds(self, x: int, y: int) -> bool:
