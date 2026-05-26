@@ -140,6 +140,40 @@ class MazeGenerator:
         return self._grid
 
 
+    def encode_to_hex(self) -> str:
+        """
+        Encode the maze grid as a hexadecimal string matrix.
+
+        Each cell is represented by a single hex digit (0-F). Each bit of
+        the digit indicates whether a wall is closed (1) or open (0):
+        bit 0 (1) north, bit 1 (2) east, bit 2 (4) south, bit 3 (8) west.
+
+        Returns
+        -------
+        str
+            A multiline string with HEIGHT rows and WIDTH characters per row,
+            each character being a hex digit.
+
+        Raises
+        ------
+        RuntimeError
+            If the maze has not been generated yet.
+        """
+        if self._grid is None:
+            raise RuntimeError("Maze not generated yet. Call generate() first.")
+
+        rows: list[str] = []
+        for y in range(self.height):
+            row: str = ""
+            for x in range(self.width):
+                cell = self._grid[y][x]
+                # bool é int em Python: True=1, False=0
+                mask: int = cell.north + cell.east * 2 + cell.south * 4 + cell.west * 8
+                row += format(mask, 'X')
+            rows.append(row)
+        return "\n".join(rows)
+
+
     # Gera grid de células fechadas e não visitadas
     def _generate_grid(self) -> None:
         grid: list[list[Cell]] = []
