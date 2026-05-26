@@ -10,6 +10,21 @@ class MazeGenerator:
         'W': (-1, 0),
     }
 
+    _PATTERN_42: list[list[int]] = [
+        [1, 0, 0, 1, 1, 1, 1],
+        [1, 0, 1, 0, 0, 0, 1],
+        [1, 1, 1, 0, 1, 1, 1],
+        [0, 0, 1, 0, 1, 0, 0],
+        [0, 0, 1, 0, 1, 1, 1],
+    ]
+
+    _OPPOSITE: dict[str, str] = {
+    'N': 'S',
+    'S': 'N',
+    'E': 'W',
+    'W': 'E'
+    }
+
     def __init__(
         self,
         width: int,
@@ -136,10 +151,39 @@ class MazeGenerator:
         self._grid = grid
 
 
-    # Aplica o 42 central
     def _apply_42(self) -> None:
-        # Validar se tem espaço pro 42, se não, printar erro
-        pass
+        """
+        Mark the central '42' pattern cells as closed, visited, and is_42.
+
+        The pattern is centered horizontally and vertically in the grid.
+        Cells matching the pattern are marked so the generation algorithm
+        will skip them and they remain fully closed in the final maze.
+        If the grid is too small to fit the pattern, a warning is printed
+        and the pattern is skipped.
+        """
+        assert self._grid is not None
+
+        pattern_height = len(self._PATTERN_42)
+        pattern_width = len(self._PATTERN_42[0])
+
+        if self.width < pattern_width or self.height < pattern_height:
+            print(
+                f"Warning: maze size {self.width}x{self.height} "
+                f"is too small for the 42 pattern. Skipping."
+            )
+            return
+
+        start_x = (self.width - pattern_width) // 2
+        start_y = (self.height - pattern_height) // 2
+
+        for py in range(pattern_height):
+            for px in range(pattern_width):
+                if self._PATTERN_42[py][px] == 1:
+                    grid_x = start_x + px
+                    grid_y = start_y + py
+                    cell = self._grid[grid_y][grid_x]
+                    cell.is_42 = True
+                    cell.visited = True
 
 
     def _get_neighbors(self, cell: Cell) -> list[tuple[str, Cell]]:
@@ -155,9 +199,47 @@ class MazeGenerator:
                 neighbors.append((direction, neighbor))
         return neighbors
 
-    # O algoritmo que abre o caminho no labirinto
     def _run_dfs(self) -> None:
-        pass
+        """
+        Carve corridors through the grid using iterative recursive backtracking.
+
+        Starts from the entry cell, marks it as visited, and walks to random
+        unvisited neighbors while opening the walls between cells. When a
+        dead end is reached, backtracks through a stack until either an
+        unvisited neighbor is found or the stack is empty.
+        """
+        assert self._grid is not None
+
+        # pega a célula inicial a partir do entry (x, y)
+        start_x, start_y = self.entry
+        start_cell = self._grid[start_y][start_x]
+
+        # marca como visitada e empilha
+        start_cell.visited = True
+        stack: list[Cell] = [start_cell]
+
+        while stack:
+            # olha o topo da stack sem remover
+            current = stack[-1]
+
+            # pega os vizinhos validos
+            neighbors = self._get_neighbors(current)
+
+            # se tem vizinho(s)
+            if neighbors:
+                # escolhe um vizinho aleatório
+                direction, neighbor = self._rng.choice(neighbors)
+
+                # abre as paredes entre current e neighbor
+                current.open_wall(direction)
+                neighbor.open_wall(self._OPPOSITE[direction])
+
+                # marca o vizinho como visitado e empilha
+                neighbor.visited = True
+                stack.append(neighbor)
+            else:
+                # sem vizinho faz o backtracking, volta
+                stack.pop()
 
 
     # Gera o labirinto usando o algoritmo escolhido
