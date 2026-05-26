@@ -31,7 +31,7 @@ class MazeGenerator:
         height: int,
         entry: tuple[int, int],
         exit_pos: tuple[int, int],
-        algorithm: str = "DFS",
+        algorithm: str = "DFS", # ap
         perfect: bool = True,
         seed: Optional[int] = None
         ) -> None:
@@ -118,15 +118,16 @@ class MazeGenerator:
             raise ValueError(f"Exit position ({exit_pos}) must be within the maze bounds")
         if entry == exit_pos:
             raise ValueError(f"Entry position ({entry}) and exit position ({exit_pos}) cannot be the same")
-        if algorithm != "DFS":
-            raise ValueError(f"Algorithm ({algorithm}) must be 'DFS'")
-
 
 
     def generate(self) -> list[list[Cell]]:
         self._rng = random.Random(self._seed)
         self._generate_grid()
-        self._apply_42()
+        try:
+            self._apply_42()
+        except ValueError as e:
+            print(f"Error: {e}")
+            return []
         self._run_dfs()
         if not self.perfect:
             self._break_walls_imperfect()
@@ -218,6 +219,10 @@ class MazeGenerator:
                     cell = self._grid[grid_y][grid_x]
                     cell.is_42 = True
                     cell.visited = True
+                    if cell.x == self.entry[0] and cell.y == self.entry[1]:
+                        raise ValueError("Entry point is part of the 42 pattern")
+                    if cell.x == self.exit_pos[0] and cell.y == self.exit_pos[1]:
+                        raise ValueError("Exit point is part of the 42 pattern")
 
 
     def _get_neighbors(self, cell: Cell) -> list[tuple[str, Cell]]:
