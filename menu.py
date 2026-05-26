@@ -13,6 +13,9 @@ def run_menu(config: dict) -> None:
                                              config["EXIT"],
                                              "DFS", config["PERFECT"])
     grid: list[list[Cell]] = generator.generate()
+    if not grid:
+        print("Closing program, Have a Amazeing day!")
+        return
     path: list[tuple[Cell, str]] = solve_maze(grid, config)
     write_output("output_maze.txt", config, path, generator.encode_to_hex())
     show_path: bool = False
