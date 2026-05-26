@@ -2,6 +2,7 @@ from mazegen import MazeGenerator, Cell
 from palettes import PacmanPalette
 from visualizer import print_maze
 from bfs_solver import solve_maze
+from output_writer import write_output
 import os
 
 
@@ -13,6 +14,7 @@ def run_menu(config: dict) -> None:
                                              "DFS", config["PERFECT"])
     grid: list[list[Cell]] = generator.generate()
     path: list[tuple[Cell, str]] = solve_maze(grid, config)
+    write_output("output_maze.txt", config, path, generator.encode_to_hex())
     show_path: bool = False
     palette_list: list[dict[str, str] | None] = [None,
                                                  PacmanPalette().get_chars()]
@@ -41,6 +43,7 @@ def run_menu(config: dict) -> None:
         if choice == 1:
             grid = generator.generate()
             path = solve_maze(grid, config)
+            write_output("output_maze.txt", config, path, generator.encode_to_hex())
         elif choice == 2:
             show_path = not show_path
         elif choice == 3:
