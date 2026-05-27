@@ -11,7 +11,7 @@ def run_menu(config: dict) -> None:
                                              config["HEIGHT"],
                                              config["ENTRY"],
                                              config["EXIT"],
-                                             "DFS", config["PERFECT"])
+                                             config["PERFECT"])
     grid: list[list[Cell]] = generator.generate()
     if not grid:
         print("Closing program, Have a Amazeing day!")
@@ -19,31 +19,36 @@ def run_menu(config: dict) -> None:
     path: list[tuple[Cell, str]] = solve_maze(grid, config)
     write_output("output_maze.txt", config, path, generator.encode_to_hex())
     show_path: bool = False
+    path_pattern: bool = False
     palette_list: list[dict[str, str] | None] = [None,
                                                  PacmanPalette().get_chars()]
     palette_index: int = 0
     while True:
         os.system("cls" if os.name == "nt" else "clear")
         if show_path:
-            print_maze(grid, config, path, palette_list[palette_index])
+            print_maze(grid, config, path, path_pattern,
+                       palette_list[palette_index])
         else:
-            print_maze(grid, config, None, palette_list[palette_index])
+            print_maze(grid, config, None, False, palette_list[palette_index])
         print("\n=== A-Maze-Ing ===")
         print("1. Re-generate a new maze")
-        print("2. Show/Exit path from entry to exit")
+        print("2. Show/Hide path from entry to exit")
         print("3. Rotate maze colors")
-        print("4. Quit")
+        print("4. Apply seed")
+        print("5. Change path pattern")
+        print("6. Quit")
         choice: int | None = None
         while choice is None:
             try:
-                choice = int(input("Choice? (1-4): "))
-                if choice < 1 or choice > 4:
-                    print("Error: choose a valid option number (1-4)")
+                choice = int(input("Choice? (1-6): "))
+                if choice < 1 or choice > 6:
+                    print("Error: choose a valid option number (1-6)")
                     choice = None
             except ValueError:
-                print("Error: choose a valid option number (1-4)")
+                print("Error: choose a valid option number (1-6)")
                 choice = None
         if choice == 1:
+            generator._seed = None
             grid = generator.generate()
             path = solve_maze(grid, config)
             write_output("output_maze.txt", config, path, generator.encode_to_hex())
@@ -54,5 +59,19 @@ def run_menu(config: dict) -> None:
             if palette_index == len(palette_list):
                 palette_index = 0
         elif choice == 4:
+            seed: int | None = None
+            while seed is None:
+                try:
+                    seed = int(input("Enter seed number: "))
+                except ValueError:
+                    print("Error: seed must be a valid integer (base 10)")
+                    seed = None
+            generator._seed = seed
+            grid = generator.generate()
+            path = solve_maze(grid, config)
+            write_output("output_maze.txt", config, path, generator.encode_to_hex())
+        elif choice == 5:
+            path_pattern = not path_pattern
+        elif choice == 6:
             print("Closing program, Have a Amazeing day!")
             break
