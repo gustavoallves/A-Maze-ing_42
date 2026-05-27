@@ -30,7 +30,11 @@ def run_menu(config: dict) -> None:
                        palette_list[palette_index])
         else:
             print_maze(grid, config, None, False, palette_list[palette_index])
-        print("\n=== A-Maze-Ing ===")
+            print("\n")
+        if config["WIDTH"] < 7 or config["HEIGHT"] < 5:
+            print("Warning: the maze is too small for the 42 pattern"
+                  " (minimum of 7 wide and 5 high)")
+        print("=== A-Maze-Ing ===")
         print("1. Re-generate a new maze")
         print("2. Show/Hide path from entry to exit")
         print("3. Rotate maze colors")
