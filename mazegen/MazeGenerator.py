@@ -3,6 +3,30 @@ from .Cell import Cell
 import random
 
 class MazeGenerator:
+    """
+    Generate a 2D maze using the Depth-First Search algorithm.
+
+    Builds a grid of Cell objects, carves corridors through it using
+    iterative recursive backtracking, and optionally breaks extra walls
+    to produce an imperfect maze. A central '42' pattern is embedded by
+    marking those cells as permanently closed.
+
+    Attributes
+    ----------
+    width : int
+        Number of cells along the horizontal axis.
+    height : int
+        Number of cells along the vertical axis.
+    entry : tuple of int
+        Coordinates ``(x, y)`` of the maze entry point.
+    exit_pos : tuple of int
+        Coordinates ``(x, y)`` of the maze exit point.
+    algorithm : str
+        Generation algorithm in use.
+    perfect : bool
+        Whether the maze has a single path (True) or multiple paths (False).
+    """
+
     _DIRECTIONS: dict[str, tuple[int, int]] = {
         'N': (0, -1),
         'S': (0, 1),
@@ -121,6 +145,19 @@ class MazeGenerator:
 
 
     def generate(self) -> list[list[Cell]]:
+        """
+        Generate and return the maze grid.
+
+        Resets the RNG to the stored seed, builds a fresh closed grid,
+        applies the '42' pattern, runs DFS, and optionally breaks extra
+        walls for an imperfect maze.
+
+        Returns
+        -------
+        list[list[Cell]]
+            The generated maze as a 2D grid accessed as ``grid[y][x]``.
+            Returns an empty list if the '42' pattern cannot be placed.
+        """
         self._rng = random.Random(self._seed)
         self._generate_grid()
         try:
@@ -136,6 +173,19 @@ class MazeGenerator:
 
 
     def get_grid(self) -> list[list[Cell]]:
+        """
+        Return the current maze grid without regenerating it.
+
+        Returns
+        -------
+        list[list[Cell]]
+            The maze grid accessed as ``grid[y][x]``.
+
+        Raises
+        ------
+        RuntimeError
+            If ``generate()`` has not been called yet.
+        """
         if self._grid is None:
             raise RuntimeError("Maze not generated yet")
         return self._grid
@@ -175,8 +225,13 @@ class MazeGenerator:
         return "\n".join(rows)
 
 
-    # Gera grid de células fechadas e não visitadas
     def _generate_grid(self) -> None:
+        """
+        Build a fresh grid of fully closed, unvisited Cell objects.
+
+        Stores the result in ``self._grid``, accessible as ``grid[y][x]``.
+        All cells start with every wall closed and ``visited`` set to False.
+        """
         grid: list[list[Cell]] = []
         for y in range(self.height):
             row: list[Cell] = []
@@ -226,6 +281,21 @@ class MazeGenerator:
 
 
     def _get_neighbors(self, cell: Cell) -> list[tuple[str, Cell]]:
+        """
+        Return all unvisited neighbors of *cell* within the grid bounds.
+
+        Parameters
+        ----------
+        cell : Cell
+            The cell whose neighbors are to be found.
+
+        Returns
+        -------
+        list of tuple[str, Cell]
+            Each tuple contains a cardinal direction string and the
+            corresponding neighbor Cell. Only in-bounds, unvisited
+            neighbors are included.
+        """
         neighbors: list[tuple[str, Cell]] = []
         assert self._grid is not None
         for direction, (dx, dy) in self._DIRECTIONS.items():
@@ -391,4 +461,19 @@ class MazeGenerator:
 
 
     def _in_bounds(self, x: int, y: int) -> bool:
+        """
+        Check whether coordinates (x, y) lie within the grid.
+
+        Parameters
+        ----------
+        x : int
+            Horizontal coordinate to check.
+        y : int
+            Vertical coordinate to check.
+
+        Returns
+        -------
+        bool
+            True if (x, y) is a valid grid position, False otherwise.
+        """
         return 0 <= x < self.width and 0 <= y < self.height

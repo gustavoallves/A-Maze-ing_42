@@ -49,7 +49,6 @@ class Cell:
         self.visited: bool = False
         self.is_42: bool = False
 
-    # fecha a parede da celula na direção dada. Uso pra 
     def close_wall(self, direction: str) -> None:
         """
         Close the wall on the given direction.
