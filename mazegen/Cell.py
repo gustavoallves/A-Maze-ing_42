@@ -75,8 +75,6 @@ class Cell:
         else:
             raise ValueError("Invalid direction")
 
-
-
     def open_wall(self, direction: str) -> None:
         """
         Open the wall on the given direction.
@@ -102,7 +100,6 @@ class Cell:
             self.west = False
         else:
             raise ValueError("Invalid direction")
-
 
     def has_wall(self, direction: str) -> bool:
         """
@@ -134,7 +131,10 @@ class Cell:
             return self.west
         raise ValueError("Invalid direction")
 
-
     def __repr__(self) -> str:
         """Return a debug-friendly string representation of the cell."""
-        return f"Cell(x={self.x}, y={self.y} walls= {'N' if self.north else ''}{'S' if self.south else ''}{'E' if self.east else ''}{'W' if self.west else ''} visited={self.visited} is_42={self.is_42})"
+        return f"Cell(x={self.x}, y={self.y} \
+        walls= {'N' if self.north else ''} \
+        {'S' if self.south else ''}{'E' if self.east else ''}\
+        {'W' if self.west else ''} \
+        visited={self.visited} is_42={self.is_42})"
