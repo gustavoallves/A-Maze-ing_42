@@ -1,9 +1,10 @@
 import sys
-from parser import read_data
+from mazegen import read_data
 from menu import run_menu
+from typing import Any
 
 
-def validate_config(config: dict) -> None:
+def validate_config(config: dict[str, Any]) -> None:
     width: int = config["WIDTH"]
     height: int = config["HEIGHT"]
     entry: tuple[int, int] = config["ENTRY"]
@@ -32,7 +33,7 @@ def main() -> None:
         print(f"Error: configuration file '{config_path}' not found.",
               file=sys.stderr)
         sys.exit(1)
-    except ValueError as e:
+    except (ValueError, KeyError) as e:
         print(f"Error: invalid configuration — {e}", file=sys.stderr)
         sys.exit(1)
     except OSError as e:

@@ -1,9 +1,10 @@
 from mazegen import Cell
 from palettes import DefaultPalette
+from typing import Any
 
 
 def print_maze(grid: list[list[Cell]],
-               maze_config: dict,
+               maze_config: dict[str, Any],
                path: list[tuple[Cell, str]] | None = None,
                path_pattern: bool = False,
                palette: dict[str, str] | None = None) -> None:
