@@ -1,17 +1,20 @@
 from mazegen import MazeGenerator, Cell
 from palettes import PacmanPalette
 from visualizer import print_maze
-from bfs_solver import solve_maze
-from output_writer import write_output
+from mazegen import solve_maze
+from mazegen import write_output
+from typing import Any
 import os
 
 
-def run_menu(config: dict) -> None:
+def run_menu(config: dict[str, Any]) -> None:
     generator: MazeGenerator = MazeGenerator(config["WIDTH"],
                                              config["HEIGHT"],
                                              config["ENTRY"],
                                              config["EXIT"],
                                              config["PERFECT"])
+    if "SEED" in config.keys():
+        generator.set_seed(config["SEED"])
     grid: list[list[Cell]] = generator.generate()
     if not grid:
         print("Closing program, Have a Amazeing day!")
@@ -52,10 +55,11 @@ def run_menu(config: dict) -> None:
                 print("Error: choose a valid option number (1-6)")
                 choice = None
         if choice == 1:
-            generator._seed = None
+            generator.set_seed(None)
             grid = generator.generate()
             path = solve_maze(grid, config)
-            write_output("output_maze.txt", config, path, generator.encode_to_hex())
+            write_output("output_maze.txt", config, path,
+                         generator.encode_to_hex())
         elif choice == 2:
             show_path = not show_path
         elif choice == 3:
@@ -70,10 +74,11 @@ def run_menu(config: dict) -> None:
                 except ValueError:
                     print("Error: seed must be a valid integer (base 10)")
                     seed = None
-            generator._seed = seed
+            generator.set_seed(seed)
             grid = generator.generate()
             path = solve_maze(grid, config)
-            write_output("output_maze.txt", config, path, generator.encode_to_hex())
+            write_output("output_maze.txt", config, path,
+                         generator.encode_to_hex())
         elif choice == 5:
             path_pattern = not path_pattern
         elif choice == 6:

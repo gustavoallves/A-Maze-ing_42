@@ -1,7 +1,9 @@
-from mazegen import Cell
+from .Cell import Cell
+from typing import Any
 
 
-def write_output(file_path: str, config: dict, path: list[tuple[Cell, str]],
+def write_output(file_path: str, config: dict[str, Any],
+                 path: list[tuple[Cell, str]],
                  hex_grid: str) -> None:
     (entry_x, entry_y) = config["ENTRY"]
     (exit_x, exit_y) = config["EXIT"]

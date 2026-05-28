@@ -1,5 +1,6 @@
-from mazegen import Cell
+from .Cell import Cell
 from collections import deque
+from typing import Any
 
 
 def get_neighbor(grid: list[list[Cell]],
@@ -33,7 +34,7 @@ def backtrack(tracking: dict[Cell, tuple[Cell, str] | None],
     return list(path)
 
 
-def solve_maze(grid: list[list[Cell]], config: dict
+def solve_maze(grid: list[list[Cell]], config: dict[str, Any]
                ) -> list[tuple[Cell, str]]:
     for y_list in grid:
         for cell in y_list:
