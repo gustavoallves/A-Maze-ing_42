@@ -7,9 +7,10 @@ name = "mazegen"
 version = "1.0.0"
 description = "Maze generator module for the 42 A-Maze-ing project."
 authors = [
-    { name = "glasilva", email = "glasilva@student.42.rio" }
-    { name = "gualves-", email = "gualves-@student.42.rio" },
+    { name = "glasilva", email = "glasilva@student.42.rio" },
+    { name = "gualves-", email = "gualves-@student.42.rio" }
 ]
+
 requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]

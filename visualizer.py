@@ -1,3 +1,8 @@
+"""
+Módulo responsável por renderizar graficamente a grade do labirinto no terminal
+utilizando caracteres ANSI para blocos e cores.
+"""
+
 from mazegen import Cell
 from palettes import DefaultPalette
 from typing import Any
@@ -8,6 +13,23 @@ def print_maze(grid: list[list[Cell]],
                path: list[tuple[Cell, str]] | None = None,
                path_pattern: bool = False,
                palette: dict[str, str] | None = None) -> None:
+    """
+    Imprime a representação visual do labirinto no terminal.
+
+    Parameters
+    ----------
+    grid : list[list[Cell]]
+        A grade de células contendo as informações de paredes e estado.
+    maze_config : dict[str, Any]
+        Dicionário com a configuração do labirinto (ENTRY, EXIT, WIDTH, HEIGHT).
+    path : list[tuple[Cell, str]] | None, optional
+        O caminho calculado da entrada à saída, por padrão None.
+    path_pattern : bool, optional
+        Se True, desenha o caminho conectando as células vizinhas visualmente,
+        por padrão False.
+    palette : dict[str, str] | None, optional
+        O dicionário de paleta de cores a ser utilizado. Se None, aplica a DefaultPalette.
+    """
     result: str = ""
     bottom: str = ""
     path_cells: list[Cell] = []
@@ -44,6 +66,33 @@ def get_cell_char(grid: list[list[Cell]],
                   path_pattern: bool,
                   entry: tuple[int, int],
                   exit_: tuple[int, int]) -> tuple[str, str]:
+    """
+    Calcula e retorna as strings equivalentes às duas linhas de renderização 
+    necessárias para desenhar uma única célula no terminal.
+
+    Parameters
+    ----------
+    grid : list[list[Cell]]
+        A matriz principal do labirinto.
+    cell : Cell
+        A célula específica que está sendo renderizada.
+    chars : dict[str, str]
+        O dicionário de caracteres e cores selecionado na paleta.
+    path : list[Cell]
+        A lista de células que compõem o caminho correto.
+    path_pattern : bool
+        Se o padrão de desenho do caminho deve preencher os espaços abertos entre células.
+    entry : tuple[int, int]
+        As coordenadas da entrada do labirinto.
+    exit_ : tuple[int, int]
+        As coordenadas da saída do labirinto.
+
+    Returns
+    -------
+    tuple[str, str]
+        Uma tupla contendo duas strings: a primeira representa a parede Norte (line1)
+        e a segunda representa a parede Oeste junto com o conteúdo da célula (line2).
+    """
     line1: str = chars["wall"]
     line2: str = ""
     path.append(grid[entry[1]][entry[0]])

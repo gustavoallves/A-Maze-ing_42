@@ -1,3 +1,7 @@
+"""
+Módulo responsável pela execução do menu interativo do sistema no terminal.
+"""
+
 from mazegen import MazeGenerator, Cell
 from palettes import PacmanPalette
 from visualizer import print_maze
@@ -8,6 +12,15 @@ import os
 
 
 def run_menu(config: dict[str, Any]) -> None:
+    """
+    Inicia e controla o loop do menu interativo, permitindo visualizar,
+    regerar, aplicar sementes, ocultar/exibir caminhos e alterar paletas.
+
+    Parameters
+    ----------
+    config : dict[str, Any]
+        Dicionário contendo as configurações de base do labirinto lidas no parser.
+    """
     generator: MazeGenerator = MazeGenerator(config["WIDTH"],
                                              config["HEIGHT"],
                                              config["ENTRY"],
