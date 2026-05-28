@@ -1,6 +1,7 @@
 from .Cell import Cell
 import random
 
+
 class MazeGenerator:
     """
     Generate a 2D maze using the Depth-First Search algorithm.
@@ -40,10 +41,10 @@ class MazeGenerator:
     ]
 
     _OPPOSITE: dict[str, str] = {
-    'N': 'S',
-    'S': 'N',
-    'E': 'W',
-    'W': 'E'
+        'N': 'S',
+        'S': 'N',
+        'E': 'W',
+        'W': 'E'
     }
 
     def __init__(
@@ -54,7 +55,7 @@ class MazeGenerator:
         exit_pos: tuple[int, int],
         perfect: bool = True,
         seed: int | None = None
-        ) -> None:
+    ) -> None:
         """
         Initialize the maze generator with the valids parameters.
 
@@ -87,7 +88,6 @@ class MazeGenerator:
         self._grid: list[list[Cell]] | None = None
         self._rng: random.Random = random.Random(seed)
 
-
     def generate(self) -> list[list[Cell]]:
         """
         Generate and return the maze grid.
@@ -115,7 +115,6 @@ class MazeGenerator:
         assert self._grid is not None
         return self._grid
 
-
     def get_grid(self) -> list[list[Cell]]:
         """
         Return the current maze grid without regenerating it.
@@ -133,7 +132,6 @@ class MazeGenerator:
         if self._grid is None:
             raise RuntimeError("Maze not generated yet")
         return self._grid
-
 
     def encode_to_hex(self) -> str:
         """
@@ -155,19 +153,18 @@ class MazeGenerator:
             If the maze has not been generated yet.
         """
         if self._grid is None:
-            raise RuntimeError("Maze not generated yet. Call generate() first.")
+            raise RuntimeError("Maze not generated. Call generate() first.")
 
         rows: list[str] = []
         for y in range(self.height):
             row: str = ""
             for x in range(self.width):
                 cell = self._grid[y][x]
-                # bool é int em Python: True=1, False=0
-                mask: int = cell.north + cell.east * 2 + cell.south * 4 + cell.west * 8
+                mask: int = cell.north + cell.east * 2
+                + cell.south * 4 + cell.west * 8
                 row += format(mask, 'X')
             rows.append(row)
         return "\n".join(rows)
-
 
     def _generate_grid(self) -> None:
         """
@@ -183,7 +180,6 @@ class MazeGenerator:
                 row.append(Cell(x, y))
             grid.append(row)
         self._grid = grid
-
 
     def _apply_42(self) -> None:
         """
@@ -219,10 +215,10 @@ class MazeGenerator:
                     cell.is_42 = True
                     cell.visited = True
                     if cell.x == self.entry[0] and cell.y == self.entry[1]:
-                        raise ValueError("Entry point is part of the 42 pattern")
-                    if cell.x == self.exit_pos[0] and cell.y == self.exit_pos[1]:
-                        raise ValueError("Exit point is part of the 42 pattern")
-
+                        raise ValueError("Entry point is part of 42 pattern")
+                    if cell.x == self.exit_pos[0] and \
+                            cell.y == self.exit_pos[1]:
+                        raise ValueError("Exit point is part of 42 pattern")
 
     def _get_neighbors(self, cell: Cell) -> list[tuple[str, Cell]]:
         """
@@ -254,7 +250,8 @@ class MazeGenerator:
 
     def _run_dfs(self) -> None:
         """
-        Carve corridors through the grid using iterative recursive backtracking.
+        Carve corridors through the grid using iterative
+        recursive backtracking.
 
         Starts from the entry cell, marks it as visited, and walks to random
         unvisited neighbors while opening the walls between cells. When a
@@ -263,39 +260,25 @@ class MazeGenerator:
         """
         assert self._grid is not None
 
-        # pega a célula inicial a partir do entry (x, y)
         start_x, start_y = self.entry
         start_cell = self._grid[start_y][start_x]
 
-        # marca como visitada e empilha
         start_cell.visited = True
         stack: list[Cell] = [start_cell]
 
         while stack:
-            # olha o topo da stack sem remover
             current = stack[-1]
-
-            # pega os vizinhos validos
             neighbors = self._get_neighbors(current)
 
-            # se tem vizinho(s)
             if neighbors:
-                # escolhe um vizinho aleatório
                 direction, neighbor = self._rng.choice(neighbors)
-
-                # abre as paredes entre current e neighbor
                 current.open_wall(direction)
                 neighbor.open_wall(self._OPPOSITE[direction])
-
-                # marca o vizinho como visitado e empilha
                 neighbor.visited = True
                 stack.append(neighbor)
             else:
-                # sem vizinho faz o backtracking, volta
                 stack.pop()
 
-
-    # com o labirinto gerado, quebr paredes aleatorias para formar o labirinto imperfeito
     def _break_walls_imperfect(self) -> None:
         """
         Open random extra walls to create cycles (imperfect maze).
@@ -323,30 +306,23 @@ class MazeGenerator:
                     neighbor = self._grid[ny][nx]
                     if neighbor.is_42:
                         continue
-                    # só inclui paredes que ainda estão fechadas
                     if cell.has_wall(direction):
                         walls.append((cell, neighbor, direction))
 
-        # embaralha para garantir aleatoriedade controlada pelo seed
         self._rng.shuffle(walls)
 
         for cell, neighbor, direction in walls:
-            # 60% de chance de pular essa parede
             if self._rng.random() >= 0.4:
                 continue
 
-            # quebra tentativa: abre os dois lados da parede compartilhada
             cell.open_wall(direction)
             neighbor.open_wall(self._OPPOSITE[direction])
 
-            # verifica se gerou área 3x3 proibida em qualquer das duas células
-            if self._has_open_3x3_near(cell) or self._has_open_3x3_near(neighbor):
-                # desfaz a quebra se violou a regra
+            if self._3x3_open_near(cell) or self._3x3_open_near(neighbor):
                 cell.close_wall(direction)
                 neighbor.close_wall(self._OPPOSITE[direction])
 
-
-    def _has_open_3x3_near(self, cell: Cell) -> bool:
+    def _3x3_open_near(self, cell: Cell) -> bool:
         """
         Return True if any 3x3 window containing *cell* is fully open.
 
@@ -360,13 +336,11 @@ class MazeGenerator:
         bool
             True if at least one fully-open 3x3 window is found.
         """
-        # checa todas as janelas 3x3 cujo canto superior esquerdo pode conter cell
         for tlx in range(cell.x - 2, cell.x + 1):
             for tly in range(cell.y - 2, cell.y + 1):
                 if self._is_fully_open_3x3(tlx, tly):
                     return True
         return False
-
 
     def _is_fully_open_3x3(self, tlx: int, tly: int) -> bool:
         """
@@ -388,21 +362,17 @@ class MazeGenerator:
         bool
             True only if every internal wall in the 3x3 block is open.
         """
-        assert self._grid is not None # já checo em break_walls, talvez posso tirar isso
+        assert self._grid is not None
         for y in range(tly, tly + 3):
             for x in range(tlx, tlx + 3):
-                # se qualquer célula estiver fora do grid, o bloco não existe
                 if not self._in_bounds(x, y):
                     return False
                 cell = self._grid[y][x]
-                # checa parede east (exceto última coluna do bloco)
                 if x < tlx + 2 and cell.has_wall('E'):
                     return False
-                # checa parede south (exceto última linha do bloco)
                 if y < tly + 2 and cell.has_wall('S'):
                     return False
         return True
-
 
     def _in_bounds(self, x: int, y: int) -> bool:
         """
@@ -421,3 +391,6 @@ class MazeGenerator:
             True if (x, y) is a valid grid position, False otherwise.
         """
         return 0 <= x < self.width and 0 <= y < self.height
+
+    def set_seed(self, seed: int | None) -> None:
+        self._seed = seed
