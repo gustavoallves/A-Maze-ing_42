@@ -19,7 +19,8 @@ def run_menu(config: dict[str, Any]) -> None:
     Parameters
     ----------
     config : dict[str, Any]
-        Dicionário contendo as configurações de base do labirinto lidas no parser.
+        Dicionário contendo as configurações de
+        base do labirinto lidas no parser.
     """
     generator: MazeGenerator = MazeGenerator(config["WIDTH"],
                                              config["HEIGHT"],

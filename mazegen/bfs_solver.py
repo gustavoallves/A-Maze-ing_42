@@ -13,7 +13,8 @@ def get_neighbor(grid: list[list[Cell]],
                  width: int, height: int
                  ) -> tuple[str, int, int] | None:
     """
-    Encontra um vizinho não visitado e acessível (sem parede bloqueando) para a célula atual.
+    Encontra um vizinho não visitado e acessível (sem parede bloqueando)
+    para a célula atual.
 
     Parameters
     ----------
@@ -33,8 +34,9 @@ def get_neighbor(grid: list[list[Cell]],
     Returns
     -------
     tuple[str, int, int] | None
-        Uma tupla contendo a direção ('N', 'S', 'E', 'W') e as coordenadas (nx, ny)
-        do vizinho encontrado. Retorna None se não houver vizinhos acessíveis.
+        Uma tupla contendo a direção ('N', 'S', 'E', 'W')
+        e as coordenadas (nx, ny) do vizinho encontrado.
+        Retorna None se não houver vizinhos acessíveis.
     """
     direction_dict: dict[str, tuple[int, int]] = {"N": (0, -1), "S": (0, 1),
                                                   "E": (1, 0), "W": (-1, 0)}
@@ -54,14 +56,17 @@ def get_neighbor(grid: list[list[Cell]],
 def backtrack(tracking: dict[Cell, tuple[Cell, str] | None],
               actual: Cell) -> list[tuple[Cell, str]]:
     """
-    Reconstrói o caminho percorrido da entrada à saída usando o dicionário de rastreamento.
+    Reconstrói o caminho percorrido da entrada à saída usando o
+    dicionário de rastreamento.
 
     Parameters
     ----------
     tracking : dict[Cell, tuple[Cell, str] | None]
-        Dicionário que mapeia cada célula visitada para a célula anterior e a direção tomada.
+        Dicionário que mapeia cada célula visitada para a célula
+        anterior e a direção tomada.
     actual : Cell
-        A célula final (saída) a partir da qual o caminho será rastreado de volta.
+        A célula final (saída) a partir da qual o
+        caminho será rastreado de volta.
 
     Returns
     -------
@@ -82,7 +87,8 @@ def backtrack(tracking: dict[Cell, tuple[Cell, str] | None],
 def solve_maze(grid: list[list[Cell]], config: dict[str, Any]
                ) -> list[tuple[Cell, str]]:
     """
-    Resolve o labirinto encontrando o menor caminho da entrada até a saída usando BFS.
+    Resolve o labirinto encontrando o menor caminho
+    da entrada até a saída usando BFS.
 
     Parameters
     ----------
@@ -94,8 +100,8 @@ def solve_maze(grid: list[list[Cell]], config: dict[str, Any]
     Returns
     -------
     list[tuple[Cell, str]]
-        Uma lista representando o caminho encontrado da entrada à saída, ou uma lista
-        vazia se não houver caminho possível.
+        Uma lista representando o caminho encontrado da entrada à saída,
+        ou uma lista vazia se não houver caminho possível.
     """
     for y_list in grid:
         for cell in y_list:

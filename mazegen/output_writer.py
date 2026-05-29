@@ -18,7 +18,8 @@ def write_output(file_path: str, config: dict[str, Any],
     file_path : str
         O caminho e nome do arquivo de saída.
     config : dict[str, Any]
-        Dicionário de configurações contendo a entrada ('ENTRY') e saída ('EXIT').
+        Dicionário de configurações contendo a
+        entrada ('ENTRY') e saída ('EXIT').
     path : list[tuple[Cell, str]]
         O caminho percorrido da entrada à saída, como uma lista de tuplas.
     hex_grid : str

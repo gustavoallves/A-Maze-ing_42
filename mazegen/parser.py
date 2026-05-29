@@ -1,5 +1,6 @@
 """
-Módulo responsável por ler, validar e processar o arquivo de configuração do labirinto.
+Módulo responsável por ler, validar e processar
+o arquivo de configuração do labirinto.
 """
 
 from typing import Any
@@ -17,13 +18,14 @@ def read_data(file_path: str) -> dict[str, Any]:
     Returns
     -------
     dict[str, Any]
-        Um dicionário contendo os parâmetros validados e com os tipos processados.
+        Um dicionário contendo os parâmetros
+        validados e com os tipos processados.
 
     Raises
     ------
     ValueError
-        Se as chaves não seguirem o padrão 'KEY=Value', se alguma chave for inválida,
-        ou se chaves obrigatórias estiverem ausentes.
+        Se as chaves não seguirem o padrão 'KEY=Value', se alguma chave
+        for inválida, ou se chaves obrigatórias estiverem ausentes.
     """
     data_dict: dict[str, str] = {}
     check_list: list[str] = ["WIDTH", "HEIGHT", "ENTRY", "EXIT",
@@ -51,8 +53,8 @@ def read_data(file_path: str) -> dict[str, Any]:
 
 def data_processor(data_dict: dict[str, str]) -> dict[str, Any]:
     """
-    Converte os valores brutos lidos do arquivo para seus respectivos tipos nativos
-    (int, tuple, bool).
+    Converte os valores brutos lidos do arquivo para seus respectivos
+    tipos nativos (int, tuple, bool).
 
     Parameters
     ----------
@@ -67,8 +69,8 @@ def data_processor(data_dict: dict[str, str]) -> dict[str, Any]:
     Raises
     ------
     ValueError
-        Se as coordenadas estiverem mal formatadas, se a extensão do arquivo de saída
-        for inválida ou se valores booleanos não forem reconhecidos.
+        Se as coordenadas estiverem mal formatadas, se a extensão do arquivo
+        de saída for inválida ou se valores booleanos não forem reconhecidos.
     """
     processed_data: dict[str, Any] = {}
     for item in data_dict.items():

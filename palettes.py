@@ -18,14 +18,16 @@ class BasePalette(ABC):
         Returns
         -------
         dict[str, str]
-            Dicionário com as chaves representando os tipos de células ('wall', 'open', etc.).
+            Dicionário com as chaves representando os
+            tipos de células ('wall', 'open', etc.).
         """
         pass
 
 
 class DefaultPalette(BasePalette):
     """
-    Paleta padrão com cores neutras (Paredes brancas/cinzas, entrada verde, saída vermelha).
+    Paleta padrão com cores neutras
+    (Paredes brancas, 42 cinza, entrada verde, saída vermelha).
     """
 
     def get_chars(self) -> dict[str, str]:
